@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import About from "@/components/ui/pages/about/About";
-import { getAbout } from "@/helper/fetchData";
+import { getAbout, getAchievements } from "@/helper/fetchData";
 
 export const metadata: Metadata = {
     title: "Planet | History - Rakibul Hasan Portfolio",
@@ -8,10 +8,13 @@ export const metadata: Metadata = {
 };
 
 const AboutPage = async () => {
-    const aboutData = await getAbout();
+    const [aboutData, achievementsData] = await Promise.all([
+        getAbout(),
+        getAchievements(),
+    ]);
 
     return (
-        <About aboutData={aboutData} />
+        <About aboutData={aboutData} achievementsData={achievementsData} />
     )
 }
 
