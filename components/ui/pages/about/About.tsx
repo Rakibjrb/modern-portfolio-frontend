@@ -1,37 +1,21 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Code, Zap, Cpu, Terminal, CpuIcon, Gamepad2, Award } from "lucide-react";
+import { Code, Zap, Cpu, Terminal, CpuIcon, Gamepad2, Award, ArrowUpRight, Trophy } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import ChangePageButton from "@/components/shared/ChangePageButton";
-import { APIResponse } from "@/types/api.response.types";
 import { IAbout } from "@/types/about.interface";
+import { IAchievement } from "@/types/achievements.interface";
 import ButtonGhost, { Button } from "@/components/shared/Buttons";
 
-const galleryImages = [
-    {
-        url: "https://images.unsplash.com/photo-1618477388954-7852f32655ec?auto=format&fit=crop&w=600&q=80",
-        caption: "Full-Stack Development Workspace",
-        tag: "Coding"
-    },
-    {
-        url: "https://images.unsplash.com/photo-1563770660941-20978e870e26?auto=format&fit=crop&w=600&q=80",
-        caption: "IoT Prototyping & Hardware Design",
-        tag: "Hardware"
-    },
-    {
-        url: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=600&q=80",
-        caption: "Designing User-Centric Dashboards",
-        tag: "UI/UX"
-    },
-    {
-        url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80",
-        caption: "Cloud Systems & n8n Workflows",
-        tag: "Automation"
-    }
-];
-
-export default function About({ aboutData: about }: { aboutData: IAbout }) {
+export default function About({
+    aboutData: about,
+    achievementsData = [],
+}: {
+    aboutData: IAbout;
+    achievementsData?: IAchievement[];
+}) {
 
     // English comments strictly added
     const stats = [
@@ -162,43 +146,62 @@ export default function About({ aboutData: about }: { aboutData: IAbout }) {
 
                 </div>
 
-                {/* Workspace Gallery Section */}
+                {/* My Achievements Section */}
                 <section className="mt-20 border-t border-white/10 pt-16 pb-12">
                     <div className="flex flex-col mb-10">
                         <h2 className="text-3xl md:text-5xl font-black tracking-tighter">
-                            Workspace & <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400 italic">Labs</span>
+                            My <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400 italic">Achievements</span>
                         </h2>
-                        <p className="text-slate-400 mt-2 text-xs uppercase tracking-[0.3em]">A look behind the scenes of creation</p>
+                        <p className="text-slate-400 mt-2 text-xs uppercase tracking-[0.3em]">Milestones, awards &amp; recognitions</p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                        {galleryImages.map((img, idx) => (
-                            <motion.div
-                                key={idx}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: idx * 0.1 }}
-                                whileHover={{ scale: 1.03, y: -5 }}
-                                className="relative h-64 rounded-3xl overflow-hidden border border-white/10 group cursor-pointer"
-                            >
-                                <img
-                                    src={img.url}
-                                    alt={img.caption}
-                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-300" />
-                                <div className="absolute inset-0 flex flex-col justify-end p-5 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                                    <span className="text-[10px] font-semibold uppercase tracking-widest text-cyan-400 mb-1.5">
-                                        {img.tag}
-                                    </span>
-                                    <h4 className="text-sm font-bold text-white leading-snug">
-                                        {img.caption}
-                                    </h4>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
+                    {achievementsData.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                            {achievementsData.map((achievement, idx) => (
+                                <Link
+                                    key={achievement._id || idx}
+                                    href={`/achievements/${achievement.slug}`}
+                                    className="block"
+                                >
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: idx * 0.1 }}
+                                        whileHover={{ scale: 1.03, y: -5 }}
+                                        className="relative h-64 rounded-3xl overflow-hidden border border-white/10 group cursor-pointer bg-neutral-900/60"
+                                    >
+                                        <Image
+                                            src={achievement.thumbnail}
+                                            alt={achievement.title}
+                                            fill
+                                            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
+                                            className="object-cover transition-transform duration-500 group-hover:scale-110"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/30 to-transparent opacity-70 group-hover:opacity-90 transition-opacity duration-300" />
+
+                                        <div className="absolute top-4 right-4 w-8 h-8 rounded-full bg-neutral-950/70 backdrop-blur-md border border-white/15 flex items-center justify-center text-slate-300 group-hover:text-cyan-400 group-hover:border-cyan-400/50 transition-all duration-300">
+                                            <ArrowUpRight className="w-4 h-4" />
+                                        </div>
+
+                                        <div className="absolute inset-0 flex flex-col justify-end p-5 translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
+                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-cyan-400 mb-1.5">
+                                                <Trophy className="w-3 h-3" />
+                                                Achievement
+                                            </span>
+                                            <h4 className="text-sm font-bold text-white leading-snug line-clamp-2 group-hover:text-cyan-300 transition-colors">
+                                                {achievement.title}
+                                            </h4>
+                                        </div>
+                                    </motion.div>
+                                </Link>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="p-8 rounded-3xl bg-white/5 border border-white/10 text-center text-slate-400 text-sm">
+                            No achievements available yet.
+                        </div>
+                    )}
                 </section>
             </div>
         </main>
